@@ -29,19 +29,19 @@ The token owner can edit its name, scopes and IP/CIDR allowlist from [Machine AP
 
 ## Source IP enforcement
 
-`api.mssv.ir` is served through MSSV's CDN. MSSV accepts real-client-IP information only through the trusted CDN path and passes the validated client address to the API application.
+Use the canonical HTTPS API hostname. The API hostname was moved to DNS-only service in November 2026; source-IP validation and mandatory token allowlists remain in force. Do not rely on client-supplied forwarding headers.
 
 Requests are checked at multiple layers:
 
 1. The origin Nginx configuration rejects source addresses that are not present in the aggregate allowlist of active Machine API tokens.
 2. The Machine API performs an exact token-to-IP/CIDR check. An IP allowed for one token does not make it valid for another token.
-3. Direct requests to the origin that do not arrive through a trusted CDN peer are rejected.
+3. Use the canonical API hostname and normal TLS verification; do not rely on alternate origin addresses.
 
 If the authenticated request IP is not allowed for that token, the API returns HTTP `403` with `api_ip_not_allowed`.
 
 ## Rate limiting
 
-MSSV does not currently apply a requests-per-minute limiter to the public Machine API. Authentication, mandatory source-IP restrictions, scopes, ownership checks and idempotency controls still apply.
+MSSV does not currently apply a requests-per-minute limiter to the public Machine API. Authentication, mandatory source-IP restrictions, scopes, ownership checks and idempotency controls still apply. The separate unauthenticated [public Radio APIs](radio-public.md) have their own request limits.
 
 ## Scope catalog
 
