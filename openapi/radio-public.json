@@ -1,0 +1,457 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MSSV Public Radio API",
+    "version": "1.0.0",
+    "description": "Anonymous public read contract reconciled with accepted Core 11.0.33. Separate from the 53-operation Machine API."
+  },
+  "servers": [
+    {
+      "url": "https://api.mssv.ir"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/radio/endpoints": {
+      "get": {
+        "operationId": "listPublicRadioEndpoints",
+        "description": "Public filenames only.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,80}\\.mp3$"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          },
+          "503": {
+            "description": "Public data unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/radio/listeners": {
+      "get": {
+        "operationId": "getPublicRadioListeners",
+        "description": "Public live snapshot; stale data is not a fresh zero.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          },
+          "503": {
+            "description": "Public data unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/radio/directory": {
+      "get": {
+        "operationId": "getPublicRadioDirectory",
+        "description": "Named public directory.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "directory": {
+                      "$ref": "#/components/schemas/Directory"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "directory"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          },
+          "503": {
+            "description": "Public data unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "description": "Anonymous CORS preflight",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        },
+        "operationId": "publicRadioDirectoryPreflight"
+      }
+    },
+    "/radio/history": {
+      "get": {
+        "operationId": "getPublicRadioHistory",
+        "description": "Genuine public history; no fabricated backfill.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Public data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid range, endpoint or query field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "description": "Seconds to wait"
+              }
+            }
+          },
+          "503": {
+            "description": "Public data unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1h",
+                "3h",
+                "6h",
+                "12h",
+                "24h",
+                "1w",
+                "1mo",
+                "3mo",
+                "6mo",
+                "1y",
+                "2y"
+              ],
+              "default": "24h"
+            }
+          },
+          {
+            "name": "endpoint",
+            "in": "query",
+            "required": false,
+            "description": "A public filename or empty string for aggregate history.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,80}\\.mp3$"
+                },
+                {
+                  "const": ""
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "options": {
+        "description": "Anonymous CORS preflight",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        },
+        "operationId": "publicRadioHistoryPreflight"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": false
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "error"
+        ]
+      },
+      "Snapshot": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endpoints": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "generated_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "total",
+          "endpoints",
+          "generated_at",
+          "stale"
+        ]
+      },
+      "Directory": {
+        "type": "array",
+        "maxItems": 256,
+        "items": {
+          "type": "object",
+          "properties": {
+            "endpoint": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}\\.mp3$"
+            },
+            "display_name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "endpoint",
+            "display_name"
+          ]
+        }
+      },
+      "History": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "1h",
+              "3h",
+              "6h",
+              "12h",
+              "24h",
+              "1w",
+              "1mo",
+              "3mo",
+              "6mo",
+              "1y",
+              "2y"
+            ]
+          },
+          "window_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sample_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "ts",
+                "total"
+              ]
+            }
+          },
+          "history_from": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "history_partial": {
+            "type": "boolean"
+          },
+          "history_source": {
+            "type": "string",
+            "enum": [
+              "minute_cache",
+              "hourly_archive_since_activation"
+            ]
+          },
+          "public_only": {
+            "type": "boolean",
+            "const": true
+          },
+          "live": {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          "directory": {
+            "$ref": "#/components/schemas/Directory"
+          },
+          "selected_endpoint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "window",
+          "window_seconds",
+          "sample_seconds",
+          "timeline",
+          "history_from",
+          "history_partial",
+          "history_source",
+          "public_only",
+          "live",
+          "directory",
+          "selected_endpoint"
+        ]
+      }
+    }
+  }
+}
