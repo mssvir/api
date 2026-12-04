@@ -4,6 +4,13 @@ All notable public MSSV API documentation changes are recorded here.
 
 The authenticated Machine API is served from `https://api.mssv.ir/v1/`. Intentionally minimal unauthenticated public reads, when documented, live outside `/v1/` on the same API hostname.
 
+## 2026-12-04 — Public Radio contract reconciliation
+
+- Documented four public GET routes, including named directory and 11-range listener history, separately from the 53-operation Machine API.
+- Added freshness metadata, partial history semantics, anonymous CORS, per-route limits, validation errors and safe retry guidance.
+- Corrected API hostname transport guidance following the November DNS-only change. Mandatory token source-IP checks and scopes remain unchanged.
+- Documentation-only update against accepted Production 11.0.33; no API namespace, implementation or Machine OpenAPI version change.
+
 ## 2026-10-16 — Public Radio read split
 
 - Added `GET https://api.mssv.ir/radio/endpoints` as the canonical unauthenticated public Radio directory; its response is a JSON array of endpoint `.mp3` filenames only.
