@@ -27,6 +27,7 @@ MSSV also exposes a deliberately small unauthenticated Radio read surface on the
 - [Versioning policy](docs/versioning.md)
 - [cURL examples](examples/curl.md)
 - [OpenAPI 3.1 Machine API production specification](openapi/openapi.yaml)
+- [OpenAPI 3.1 Public Radio specification](openapi/radio-public.json)
 - [Changelog](CHANGELOG.md)
 - [Security policy](SECURITY.md)
 
