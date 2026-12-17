@@ -57,6 +57,33 @@ paths:
           description: Direct-origin or otherwise untrusted edge request rejected
         '404':
           description: Route not available on this edge
+        '429':
+          description: Public request rate limit exceeded
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Delay in seconds before retrying.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ok, error]
+                properties:
+                  ok: {const: false}
+                  error: {const: rate_limited}
+        '503':
+          description: Public Radio dependency unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ok, error]
+                properties:
+                  ok: {const: false}
+                  error: {const: radio_public_unavailable}
   /radio/listeners:
     get:
       tags: [Public Radio]
@@ -66,6 +93,8 @@ paths:
         Returns the current public total plus counts for API-visible endpoints.
         It does not expose source/whitelisted IPs, custom domains, service IDs,
         customer/account identifiers, node identifiers or private topology.
+        Freshness metadata can be present; consumers must treat stale or absent
+        freshness metadata as unavailable, not as evidence of zero live listeners.
       responses:
         '200':
           description: Public listener aggregate
@@ -85,9 +114,22 @@ paths:
                     minimum: 0
                   endpoints:
                     type: object
+                    propertyNames:
+                      pattern: '^[A-Za-z0-9_-]{1,80}\.mp3$'
                     additionalProperties:
                       type: integer
                       minimum: 0
+                  generated_at:
+                    type: integer
+                    minimum: 0
+                    description: Unix timestamp of the sample; zero means no sample.
+                  stale:
+                    type: boolean
+                    description: True when fresh live counts are unavailable.
+                  dimensions_version:
+                    type: integer
+                    const: 1
+                    description: Optional aggregate format version.
               examples:
                 current:
                   value:
@@ -95,7 +137,42 @@ paths:
                     endpoints:
                       station-one.mp3: 7
                       station-two.mp3: 5
+                    generated_at: 1790000000
+                    stale: false
+                unavailable:
+                  value:
+                    total: 0
+                    endpoints: {}
+                    generated_at: 0
+                    stale: true
         '403':
           description: Direct-origin or otherwise untrusted edge request rejected
         '404':
           description: Route not available on this edge
+        '429':
+          description: Public request rate limit exceeded
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Delay in seconds before retrying.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ok, error]
+                properties:
+                  ok: {const: false}
+                  error: {const: rate_limited}
+        '503':
+          description: Public Radio dependency unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [ok, error]
+                properties:
+                  ok: {const: false}
+                  error: {const: radio_public_unavailable}
