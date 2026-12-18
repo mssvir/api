@@ -300,6 +300,10 @@
           },
           "error": {
             "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "description": "Optional human-readable error text. Clients must use the stable error code, not message, for control flow."
           }
         },
         "required": [
@@ -327,6 +331,11 @@
           },
           "stale": {
             "type": "boolean"
+          },
+          "dimensions_version": {
+            "type": "integer",
+            "const": 1,
+            "description": "Present when the public aggregate uses the dimensions v1 projection; absent on the legacy fallback."
           }
         },
         "required": [
